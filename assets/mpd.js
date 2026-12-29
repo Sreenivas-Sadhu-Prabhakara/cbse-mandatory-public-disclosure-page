@@ -9,7 +9,9 @@
   "use strict";
 
   const DOC_KEYS = R.FORMAT.find((s) => s.id === "B").items.map((i) => i.key);
-  const DESIG = Object.fromEntries(R.DESIGNATIONS.map((d) => [d.code, d]));
+  /* Lookups keyed by typed text have no prototype, so "toString" or "constructor" typed in a field is just unknown. */
+  const dict = (o) => Object.assign(Object.create(null), o);
+  const DESIG = dict(Object.fromEntries(R.DESIGNATIONS.map((d) => [d.code, d])));
   const ROWS = {
     teacher: { name: "", desig: "", qual: "" },
     klass: { cls: "", sections: "", students: "" },
@@ -119,9 +121,11 @@
     if (h === 0 && passed > 0) return { text: "under 0.01", hundredths: 0, note: "above 0 but under 0.01" };
     return { text: Math.floor(h / 100) + "." + String(h % 100).padStart(2, "0"), hundredths: h, note };
   }
-  /* a / b to 2 decimals, half up. */
-  function ratioText(a, b) {
-    const h = Math.floor((a * 200 + b) / (2 * b));
+  /* a / b to 2 decimals: half up, or with dir -1 / +1 rounded down / up, so a figure that fails a limit
+   * cannot be shown on the passing side of it (1.4975 teachers per section is 1.49, not 1.50). */
+  function ratioText(a, b, dir) {
+    const n = a * 100, r = n % b;
+    const h = dir < 0 ? (n - r) / b : dir > 0 ? (n - r) / b + (r ? 1 : 0) : Math.floor((a * 200 + b) / (2 * b));
     return Math.floor(h / 100) + "." + String(h % 100).padStart(2, "0");
   }
 
@@ -139,14 +143,14 @@
     const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(s);
     if (scheme) return { err: `only web links (https://…) or a path on your own site are accepted, not "${scheme[1]}:"` };
     if (s.startsWith("//")) return { err: "write the full address, starting https://" };
-    if (/^www\./i.test(s) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(in|com|org|net|edu|ac\.in|co\.in|gov\.in|nic\.in)(\/|$)/i.test(s))
+    if (/^www\./i.test(s) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(in|com|org|net|edu|ac\.in|co\.in|gov\.in|nic\.in)(\/|$)/i.test(s) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}\//i.test(s))
       return { err: `"${s}" looks like a web address without https:// in front; as written it would point inside your own site` };
     if (!/^[A-Za-z0-9._~\/%#?=&+-]+$/.test(s)) return { err: `"${s}" has characters a link cannot carry` };
     return { href: s, relative: true };
   }
 
   /* ---- classes -------------------------------------------------------------------------------- */
-  const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12 };
+  const ROMAN = dict({ i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12 });
   const PRE = /^(nursery|lkg|ukg|kg|kg1|kg2|prekg|preprimary|preprimary1|preprimary2|prep|playgroup|balvatika|balvatika1|balvatika2|balvatika3)$/;
   function classOf(raw) {
     const s = key(raw).replace(/^(class|std|standard|grade)/, "");
@@ -190,7 +194,7 @@
     const block = (path, sec, msg) => add("block", path, sec, msg);
     const warn = (path, sec, msg) => add("warn", path, sec, msg);
     const T = today, now = dayNo(T);
-    const d = { teachers: {}, linkUse: {} };
+    const d = { teachers: {}, linkUse: dict() };
 
     const needText = (path, sec, what) => { if (isBlank(get(st, path))) block(path, sec, `${what} is missing` + (clean(get(st, path)) ? ` ("${clean(get(st, path))}" is not an answer)` : "")); };
     const naField = (path, sec, what) => {
@@ -272,7 +276,7 @@
         continue;
       }
       if (!r.rows.length) { block(p + ".rows", "C.5", `Class ${cls} results: add the last three years, or tick "Not applicable" and say why`); continue; }
-      const seen = {};
+      const seen = dict();
       r.rows.forEach((row, i) => {
         const rp = `${p}.rows.${i}`, at = `Class ${cls} result row ${i + 1}`;
         const y = clean(row.year);
@@ -334,7 +338,7 @@
 
     /* classes and enrolment (D.5 ratio, clause 2.4.9 number of students) */
     let sections = 0, pupils = 0, preSections = 0, prePupils = 0, classesOK = true;
-    const cseen = {};
+    const cseen = dict();
     d.classes = [];
     st.classes.forEach((c, i) => {
       const cp = `classes.${i}`, at = `Class row ${i + 1}`;
@@ -357,9 +361,11 @@
     else if (!sections && classesOK) block("classes", "D.5", "D.5: no sections in classes I to XII, so the teacher-section ratio cannot be worked out");
     if (classesOK && sections && core) {
       const { num, den } = R.PARAMS.teachersPerSection;
-      d.ratio = { text: ratioText(core, sections), core, sections, meets: core * den >= sections * num };
+      const meets = core * den >= sections * num;
+      d.ratio = { text: ratioText(core, sections, meets ? 0 : -1), core, sections, meets };
       if (!d.ratio.meets) warn("classes", "D.5", `Teacher-section ratio ${d.ratio.text} (${core} PGT/TGT/PRT ÷ ${sections} sections) is below the ${num / den} per section in clause 5.4. The page publishes the true figure`);
-      d.ptr = { text: ratioText(pupils, core), meets: pupils <= R.PARAMS.pupilsPerTeacher * core };
+      const ptrOK = pupils <= R.PARAMS.pupilsPerTeacher * core;
+      d.ptr = { text: ratioText(pupils, core, ptrOK ? 0 : 1), meets: ptrOK };
       if (!d.ptr.meets) warn("classes", "D.5", `Pupil-teacher ratio ${d.ptr.text} : 1 (${pupils} students in classes I–XII ÷ ${core} teachers) is above the 30 : 1 in clause 5.4`);
     }
     for (const cls of ["X", "XII"]) {
@@ -411,7 +417,7 @@
     const tc = st.tc, tcLink = link("tc.page", "TC", "Transfer certificate page", false);
     if (tc.none && (tc.rows.length || tcLink)) block("tc.none", "TC", `Transfer certificates: "none issued yet" is ticked but certificates or a link are entered. Keep one`);
     else if (!tc.none && !tc.rows.length && !tcLink) block("tc.rows", "TC", "Transfer certificates: clause 2.4.9 asks for copies of TCs issued. Add them, link the page where they are, or tick \"none issued yet\"");
-    const tseen = {};
+    const tseen = dict();
     tc.rows.forEach((r, i) => {
       const p = `tc.rows.${i}`, at = `TC row ${i + 1}`, k = key(r.no);
       if (isBlank(r.no)) block(p + ".no", "TC", `${at}: TC number is missing`);
@@ -436,7 +442,7 @@
     d.fingerprint = fp;
 
     function dupes(names, listPath, sec, what, field, isWarn) {
-      const seen = {};
+      const seen = dict();
       names.forEach((n, i) => {
         const k = key(n);
         if (!k) return;

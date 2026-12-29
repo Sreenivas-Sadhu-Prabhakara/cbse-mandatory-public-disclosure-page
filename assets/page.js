@@ -19,7 +19,7 @@
 .mpd table{width:100%;border-collapse:collapse;font-size:.9rem;margin:0 0 6px}
 .mpd th,.mpd td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
 .mpd th{background:var(--head);font-size:.8rem;letter-spacing:.02em}
-.mpd td.n,.mpd th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mpd td.n,.mpd th.n{text-align:right;font-variant-numeric:tabular-nums}.mpd td.n{white-space:nowrap}
 .mpd td.sl{width:3.8em}
 .mpd td:last-child{min-width:10em}
 .mpd tr.mpd-subrow td{color:var(--ink-2)}
@@ -32,7 +32,7 @@
 .mpd .mpd-draft ul{margin:6px 0 0;padding-left:20px;color:var(--ink)}
 .mpd ul.mpd-list{margin:0;padding-left:18px}
 .mpd .mpd-foot{margin-top:28px;font-size:.8rem;color:var(--ink-2);border-top:1px solid var(--line);padding-top:10px}
-@media (max-width:600px){.mpd table,.mpd tbody,.mpd tr,.mpd td{display:block}.mpd thead{display:none}.mpd tr{border:1px solid var(--line);margin:0 0 10px}.mpd td{border:0;border-bottom:1px solid var(--line)}.mpd td:last-child{border-bottom:0}.mpd td[data-label]::before{content:attr(data-label);display:block;font-size:.72rem;font-weight:700;color:var(--ink-2);letter-spacing:.03em}.mpd td.n{text-align:left}.mpd td.sl{width:auto;background:var(--head);padding:3px 8px;font-size:.8rem;font-weight:700}.mpd td.sl[data-label]::before{display:inline;margin-right:6px}.mpd td:empty{display:none}.mpd td:nth-child(2){font-weight:600}.mpd td:nth-child(2)::before{display:none}.mpd td:last-child{min-width:0}}
+@media (max-width:600px){.mpd table,.mpd tbody,.mpd tr,.mpd td{display:block}.mpd thead{display:none}.mpd tr{border:1px solid var(--line);margin:0 0 10px}.mpd td{border:0;border-bottom:1px solid var(--line)}.mpd td:last-child{border-bottom:0}.mpd td[data-label]::before{content:attr(data-label);display:block;font-size:.72rem;font-weight:700;color:var(--ink-2);letter-spacing:.03em}.mpd td.n{text-align:left}.mpd td.sl{width:auto;background:var(--head);padding:3px 8px;font-size:.8rem;font-weight:700}.mpd td.sl[data-label]::before{display:inline;margin-right:6px}.mpd td:empty{display:none}.mpd td:nth-child(2):not(.n){font-weight:600}.mpd td:nth-child(2):not(.n)::before{display:none}.mpd td:last-child{min-width:0}}
 @media print{.mpd{max-width:none;padding:0;font-size:11pt}.mpd a[href]:not([href^="#"]):not([href^="mailto:"])::after{content:" (" attr(href) ")";font-size:8pt;color:var(--ink-2);word-break:break-all}.mpd tr,.mpd .mpd-draft{break-inside:avoid}.mpd h2{break-after:avoid}}
 `;
 
@@ -45,7 +45,7 @@
     return `<a href="${esc(p.href)}" rel="noopener">${esc(label)}</a>`;
   }
   const na = (reason) => "Not applicable" + (M.isBlank(reason) ? ": " + MISSING : ": " + esc(M.clean(reason)));
-  const DES = Object.fromEntries(R.DESIGNATIONS.map((d) => [d.code, d]));
+  const DES = Object.assign(Object.create(null), Object.fromEntries(R.DESIGNATIONS.map((d) => [d.code, d])));
 
   function table(head, rows) {
     return `<table><thead><tr>${head.map((h, i) => `<th${rows.numCols && rows.numCols.includes(i) ? ' class="n"' : ""}>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
@@ -125,8 +125,8 @@
       if (st.results[c].na) continue;
       const rows = [...d.results[c]].sort((x, y) => (y.year || 0) - (x.year || 0)).map((r, i) =>
         row(RH, [i + 1, r.year == null ? MISSING : r.year, r.registered == null ? MISSING : M.group(r.registered), r.passed == null ? MISSING : M.group(r.passed),
-          r.pct ? esc(r.pct.text) : MISSING, esc(r.remarks)], { num: [2, 3, 4] }));
-      rows.numCols = [2, 3, 4];
+          r.pct ? esc(r.pct.text) : MISSING, esc(r.remarks)], { num: [1, 2, 3, 4] }));
+      rows.numCols = [1, 2, 3, 4];
       const fewer = M.isBlank(st.results[c].fewerReason) ? "" : `<p class="mpd-note">${esc(M.clean(st.results[c].fewerReason))}</p>`;
       out.push(`<h3 id="result-${c}">RESULT CLASS: ${c}</h3>` + (rows.length ? table(RH, rows) : `<p>${MISSING}</p>`) + fewer +
         (rows.length ? `<p class="mpd-note">Pass percentage = students passed ÷ students registered × 100, to 2 decimals.</p>` : ""));

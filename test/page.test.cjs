@@ -89,3 +89,16 @@ test("the app's own HTML gives every <option> a value and loads no outside resou
   assert.ok(!/<option(?![^>]*\bvalue=)[^>]*>/i.test(html));
   assert.ok(!/\b(src|href)="(https?:)?\/\/(?!sreenivas-sadhu-prabhakara\.github\.io)/.test(html));
 });
+
+test("review: on a phone every number keeps its label (sections, year), and a year does not break across lines in print", () => {
+  const h = page(school());
+  assert.match(h, /<td data-label="SECTIONS" class="n">1<\/td>/);
+  assert.match(h, /<td data-label="YEAR" class="n">2026<\/td>/);
+  assert.ok(P.PAGE_CSS.includes(".mpd td:nth-child(2):not(.n)::before{display:none}"), "the label is hidden only on a title cell");
+  assert.ok(!/td:nth-child\(2\)::before\{display:none\}/.test(P.PAGE_CSS));
+});
+
+test("review: a staff row with a designation the tool does not know still appears on the page, marked MISSING", () => {
+  const h = page(withEdits([["staff.teachers.0.desig", "toString"]]));
+  assert.match(text(h), /Teacher One MISSING M\.A\., B\.Ed\./);
+});

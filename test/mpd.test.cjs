@@ -117,17 +117,45 @@ test("more passed than registered, or nobody registered, is refused", () => {
   assert.equal(blocks(withEdits([["results.X.rows.0.registered", "0"], ["results.X.rows.0.passed", "0"]]), /0 registered/).length, 1);
 });
 
-test("the teacher-section ratio is compared exactly, so 1.4975 shown as 1.50 still does not meet 1.5", () => {
-  assert.equal(M.ratioText(599, 400), "1.50");
+test("the teacher-section ratio is compared exactly, and 1.4975 is shown as 1.49, never as a passing 1.50", () => {
+  assert.equal(M.ratioText(599, 400), "1.50"); // plain half up
+  assert.equal(M.ratioText(599, 400, -1), "1.49");
   const s = school((st) => {
     const t = []; for (let i = 0; i < 599; i++) t.push({ name: "Teacher " + i, desig: "PRT", qual: "B.Ed." });
     t.push({ name: "Sp Ed", desig: "SPED", qual: "B.Ed." }, { name: "Coun Sel", desig: "CNS", qual: "M.A." });
     return M.set(M.set(st, "staff.teachers", t), "classes", [{ cls: "5", sections: "400", students: "12000" }]);
   });
   const r = run(s);
-  assert.equal(r.d.ratio.text, "1.50");
+  assert.equal(r.d.ratio.text, "1.49");
   assert.equal(r.d.ratio.meets, false);
-  assert.match(warns(s, /Teacher-section ratio/)[0].msg, /1\.50 \(599 PGT\/TGT\/PRT ÷ 400 sections\) is below/);
+  assert.match(warns(s, /Teacher-section ratio/)[0].msg, /1\.49 \(599 PGT\/TGT\/PRT ÷ 400 sections\) is below/);
+});
+
+test("review: a pupil-teacher ratio just over 30 : 1 is not shown as 30.00, and passing figures keep half up", () => {
+  assert.equal(M.ratioText(30001, 1000, 1), "30.01");
+  assert.equal(M.ratioText(30000, 1000, 1), "30.00");
+  assert.equal(M.ratioText(18, 12, -1), "1.50");
+  const s = school((st) => M.set(st, "classes", [{ cls: "I", sections: "4", students: "181" }])); // 181 / 6 = 30.1666…
+  const r = run(s);
+  assert.equal(r.d.ptr.meets, false);
+  assert.equal(r.d.ptr.text, "30.17");
+  const t = school((st) => M.set(st, "classes", [{ cls: "I", sections: "4", students: "180" }])); // exactly 30
+  assert.deepEqual([run(t).d.ptr.text, run(t).d.ptr.meets], ["30.00", true]);
+});
+
+test("review: text such as toString or constructor typed into a field or a backup is unknown, never a crash or a class", () => {
+  const cls = school((st) => M.set(st, "classes", [...st.classes, { cls: "constructor", sections: "3", students: "90" }]));
+  const r = run(cls);
+  assert.equal(r.d.enrol.sections, 4, "the junk row adds no sections");
+  assert.equal(blocks(cls, /classes\.5\.cls/).length, 1);
+  for (const junk of ["toString", "constructor", "__proto__", "hasOwnProperty"]) {
+    const des = withEdits([["staff.teachers.0.desig", junk]]);
+    assert.equal(blocks(des, /staff\.teachers\.0\.desig/).length, 1, junk);
+    assert.equal(run(withEdits([["acad.calendar", junk]])).complete, true, "a relative link named " + junk);
+    assert.equal(blocks(withEdits([["tc.rows.0.no", junk]]), /tc\.rows\.0\.no/).length, 0, "TC number " + junk);
+  }
+  const backup = JSON.parse(JSON.stringify(school())); backup.staff.teachers[0].desig = "toString";
+  assert.equal(run(M.parseState(JSON.stringify(backup))).complete, false);
 });
 
 test("D.4 counts only PGT, TGT and PRT from the list; other staff never change it", () => {
@@ -186,7 +214,7 @@ test("links: only web addresses or paths on your own site; a bare domain or a sc
   assert.equal(M.parseLink("mpd/fire.pdf").relative, true);
   assert.equal(M.parseLink("/mpd/fire.pdf").relative, true);
   assert.match(M.parseLink("http://example.org/a.pdf").warn, /not https/);
-  for (const bad of ["javascript:alert(1)", "JaVaScRiPt:alert(1)", "data:text/html,hi", "file:///C:/a.pdf", "www.school.in/a.pdf", "school.co.in/a.pdf", "https://localhost/a", "https://x y.org", "//evil.org/x", "mpd/<b>.pdf"])
+  for (const bad of ["javascript:alert(1)", "JaVaScRiPt:alert(1)", "data:text/html,hi", "file:///C:/a.pdf", "www.school.in/a.pdf", "school.co.in/a.pdf", "https://localhost/a", "https://x y.org", "//evil.org/x", "mpd/<b>.pdf", "sunrise.school/mpd/a.pdf", "example.info/a.pdf"])
     assert.ok(M.parseLink(bad).err, bad);
   assert.equal(warns(withEdits([["infra.video", "https://example.org/video"]]), /not one/).length, 1, "not a YouTube link");
   assert.equal(warns(withEdits([["infra.video", "https://youtu.be/abc"]]), /YouTube/).length, 0);
