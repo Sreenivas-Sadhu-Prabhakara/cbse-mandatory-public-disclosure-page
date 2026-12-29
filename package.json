@@ -1,0 +1,6 @@
+{
+  "name": "cbse-mandatory-public-disclosure-page",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

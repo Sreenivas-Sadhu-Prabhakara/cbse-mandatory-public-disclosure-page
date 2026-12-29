@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>CBSE Mandatory Public Disclosure page builder · Open MSME</title>
+  <meta name="description" content="Fill in a CBSE school's Mandatory Public Disclosure (Appendix IX, parts A to E), see what is missing, stale or inconsistent, and download a mobile-friendly page to host plus a print copy for the inspection file. Free and open source; the data stays in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="CBSE Mandatory Public Disclosure page builder · Open MSME">
+  <meta property="og:description" content="Appendix IX parts A to E, checked for gaps, expired certificates and arithmetic, as a page to host and a print copy.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <link rel="stylesheet" href="assets/page.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">CBSE disclosure page</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Education · India</div>
+        <h1>CBSE Mandatory Public Disclosure page builder</h1>
+        <p class="lede">Fill in the Appendix IX disclosure once. The tool says what is missing, out of date or inconsistent, then gives you a page to upload to the school website and a print copy for the inspection file.</p>
+        <div class="who">
+          <span class="pill">CBSE-affiliated schools</span>
+          <span class="pill reg">Appendix IX, Circular 1/2026</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="status" id="status" data-level="bad" role="status">
+        <p id="status-text">Checking…</p>
+        <button class="btn ghost small" type="button" id="status-go">See what is missing</button>
+      </div>
+      <p class="fine" id="save-state">Saved in this browser only. Nothing is sent anywhere.</p>
+      <p class="error" id="load-error" role="alert"></p>
+
+      <div class="tabs" role="tablist" aria-label="Parts of the disclosure">
+        <button type="button" role="tab" id="tab-general" data-tab="general" aria-controls="panel-general" aria-selected="true">A. General</button>
+        <button type="button" role="tab" id="tab-docs" data-tab="docs" aria-controls="panel-docs" aria-selected="false">B. Documents</button>
+        <button type="button" role="tab" id="tab-results" data-tab="results" aria-controls="panel-results" aria-selected="false">C. Results</button>
+        <button type="button" role="tab" id="tab-staff" data-tab="staff" aria-controls="panel-staff" aria-selected="false">D. Staff</button>
+        <button type="button" role="tab" id="tab-infra" data-tab="infra" aria-controls="panel-infra" aria-selected="false">E. Infrastructure</button>
+        <button type="button" role="tab" id="tab-tc" data-tab="tc" aria-controls="panel-tc" aria-selected="false">TCs</button>
+        <button type="button" role="tab" id="tab-publish" data-tab="publish" aria-controls="panel-publish" aria-selected="false">Check &amp; publish</button>
+      </div>
+
+      <!-- A -->
+      <section class="panel" id="panel-general" role="tabpanel" aria-labelledby="tab-general">
+        <section class="card">
+          <h2>A. General information</h2>
+          <div class="field"><label for="f-name">A.1 Name of the school</label><input type="text" id="f-name" data-path="a.name" autocomplete="organization"><p class="msg" data-msg="a.name"></p></div>
+          <fieldset class="na-group">
+            <legend>A.2 Affiliation number <span class="hint">if applicable</span></legend>
+            <div class="field"><label for="f-affno">Affiliation number</label><input type="text" id="f-affno" data-path="a.affNo.value"></div>
+            <label class="tick"><input type="checkbox" data-path="a.affNo.na"> Not applicable (for example, the school is applying for affiliation)</label>
+            <div class="field"><label for="f-affno-r">Why not applicable</label><input type="text" id="f-affno-r" data-path="a.affNo.reason"></div>
+            <p class="msg" data-msg="a.affNo"></p>
+          </fieldset>
+          <fieldset class="na-group">
+            <legend>A.3 School code <span class="hint">if applicable</span></legend>
+            <div class="field"><label for="f-code">School code</label><input type="text" id="f-code" data-path="a.schoolCode.value"></div>
+            <label class="tick"><input type="checkbox" data-path="a.schoolCode.na"> Not applicable</label>
+            <div class="field"><label for="f-code-r">Why not applicable</label><input type="text" id="f-code-r" data-path="a.schoolCode.reason"></div>
+            <p class="msg" data-msg="a.schoolCode"></p>
+          </fieldset>
+          <div class="field"><label for="f-addr">A.4 Complete address</label><input type="text" id="f-addr" data-path="a.address" autocomplete="street-address"><p class="msg" data-msg="a.address"></p></div>
+          <div class="field"><label for="f-pin">PIN code</label><input type="text" id="f-pin" data-path="a.pin" inputmode="numeric" autocomplete="postal-code" placeholder="6 digits"><p class="msg" data-msg="a.pin"></p></div>
+          <div class="row2">
+            <div class="field"><label for="f-pname">A.5 Principal's name</label><input type="text" id="f-pname" data-path="a.principalName"><p class="msg" data-msg="a.principalName"></p></div>
+            <div class="field"><label for="f-pqual">Principal's qualification</label><input type="text" id="f-pqual" data-path="a.principalQual" placeholder="e.g. M.Sc., B.Ed."><p class="msg" data-msg="a.principalQual"></p></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="f-email">A.6 School email</label><input type="email" id="f-email" data-path="a.email" autocomplete="email"><p class="msg" data-msg="a.email"></p></div>
+            <div class="field"><label for="f-phone">A.7 Contact numbers <span class="hint">landline / mobile</span></label><input type="tel" id="f-phone" data-path="a.phone" autocomplete="tel"><p class="msg" data-msg="a.phone"></p></div>
+          </div>
+          <p class="fine">The principal also fills D.1. Do not add the principal to the staff list as a teacher.</p>
+        </section>
+      </section>
+
+      <!-- B -->
+      <section class="panel" id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" hidden>
+        <section class="card">
+          <h2>B. Documents and information</h2>
+          <p class="fine">Upload each self-attested copy to your school website first, then paste its link here. A link can be a full address (<code>https://…</code>) or a path on your own site such as <code>mpd/fire-safety.pdf</code>, which is read from where you put the page. The tool cannot open the links: open each one yourself before you publish.</p>
+          <div id="docs-list"></div>
+        </section>
+      </section>
+
+      <!-- C -->
+      <section class="panel" id="panel-results" role="tabpanel" aria-labelledby="tab-results" hidden>
+        <section class="card">
+          <h2>C. Result and academics</h2>
+          <div class="field"><label for="f-fees">C.1 Fee structure: link</label><input type="text" id="f-fees" data-path="acad.fees" inputmode="url"><p class="msg" data-msg="acad.fees"></p></div>
+          <div class="field"><label for="f-cal">C.2 Annual academic calendar: link</label><input type="text" id="f-cal" data-path="acad.calendar" inputmode="url"><p class="msg" data-msg="acad.calendar"></p></div>
+
+          <h3>C.3 School Management Committee (SMC)</h3>
+          <p class="fine">List the members here, link the uploaded list, or both.</p>
+          <div class="field"><label for="f-smc">Link to the uploaded SMC list <span class="hint">optional if members are listed</span></label><input type="text" id="f-smc" data-path="acad.smcLink" inputmode="url"><p class="msg" data-msg="acad.smcLink"></p></div>
+          <div data-list="acad.smc"></div>
+          <button class="btn ghost small" type="button" data-add="acad.smc">Add SMC member</button>
+          <p class="msg" data-msg="acad.smc"></p>
+
+          <h3>C.4 Parents Teachers Association (PTA)</h3>
+          <div class="field"><label for="f-pta">Link to the uploaded PTA list <span class="hint">optional if members are listed</span></label><input type="text" id="f-pta" data-path="acad.ptaLink" inputmode="url"><p class="msg" data-msg="acad.ptaLink"></p></div>
+          <div data-list="acad.pta"></div>
+          <button class="btn ghost small" type="button" data-add="acad.pta">Add PTA member</button>
+          <p class="msg" data-msg="acad.pta"></p>
+        </section>
+
+        <section class="card">
+          <h2>C.5 Board results, last three years</h2>
+          <p class="fine">Type the numbers registered and passed. The pass percentage is worked out from them (rounded half up to 2 decimals) and cannot be typed.</p>
+          <div id="results-X"></div>
+          <div id="results-XII"></div>
+        </section>
+      </section>
+
+      <!-- D -->
+      <section class="panel" id="panel-staff" role="tabpanel" aria-labelledby="tab-staff" hidden>
+        <section class="card">
+          <h2>D. Staff (teaching)</h2>
+          <p class="fine">One row per person: name, designation, qualification. Every count in part D is taken from this list, so the numbers and the names always agree. List the vice principal, headmistress or headmaster, special educator and counsellor here too, with that designation.</p>
+          <div class="staff-sum" id="staff-sum" aria-live="polite"></div>
+          <div data-list="staff.teachers"></div>
+          <button class="btn ghost small" type="button" data-add="staff.teachers">Add staff member</button>
+          <p class="msg" data-msg="staff.teachers"></p>
+          <h3>When there is no one in a post</h3>
+          <div class="ticks">
+            <label class="tick"><input type="checkbox" data-path="staff.none.VP"> No vice principal</label>
+            <label class="tick"><input type="checkbox" data-path="staff.none.HM"> No headmistress / headmaster</label>
+            <label class="tick"><input type="checkbox" data-path="staff.none.SPED"> No special educator appointed</label>
+            <label class="tick"><input type="checkbox" data-path="staff.none.CNS"> No counsellor &amp; wellness teacher appointed</label>
+          </div>
+          <p class="msg" data-msg="staff.none.VP"></p><p class="msg" data-msg="staff.none.HM"></p><p class="msg" data-msg="staff.none.SPED"></p><p class="msg" data-msg="staff.none.CNS"></p>
+        </section>
+        <section class="card">
+          <h2>Classes, sections and students</h2>
+          <p class="fine">One row per class. These numbers give the teacher-section ratio (D.5) and the class-wise number of students the website must show (clause 2.4.9). Pre-primary classes are listed but left out of the ratio.</p>
+          <div data-list="classes"></div>
+          <button class="btn ghost small" type="button" data-add="classes">Add class</button>
+          <p class="msg" data-msg="classes"></p>
+        </section>
+      </section>
+
+      <!-- E -->
+      <section class="panel" id="panel-infra" role="tabpanel" aria-labelledby="tab-infra" hidden>
+        <section class="card">
+          <h2>E. School infrastructure</h2>
+          <p class="fine">Areas in square metres. A comma is read only as a thousands separator (3,945 or 39,45,000), and a point as the decimal point.</p>
+          <div class="field"><label for="f-campus">E.1 Total campus area <span class="hint">sq m</span></label><input type="text" id="f-campus" data-path="infra.campus" inputmode="decimal"><p class="msg" data-msg="infra.campus"></p></div>
+          <h3>E.2 Classrooms</h3>
+          <p class="fine">One row per room size, for example 18 rooms of 46 sq m and 3 rooms of 40 sq m.</p>
+          <div data-list="infra.rooms"></div>
+          <button class="btn ghost small" type="button" data-add="infra.rooms">Add classroom size</button>
+          <p class="msg" data-msg="infra.rooms"></p>
+          <h3>E.3 Laboratories, including computer labs</h3>
+          <div data-list="infra.labs"></div>
+          <button class="btn ghost small" type="button" data-add="infra.labs">Add laboratory</button>
+          <label class="tick"><input type="checkbox" data-path="infra.labsNone"> The school has no laboratory</label>
+          <p class="msg" data-msg="infra.labs"></p><p class="msg" data-msg="infra.labsNone"></p>
+          <h3>E.4 Library</h3>
+          <div data-list="infra.libs"></div>
+          <button class="btn ghost small" type="button" data-add="infra.libs">Add library</button>
+          <label class="tick"><input type="checkbox" data-path="infra.libsNone"> The school has no library</label>
+          <p class="msg" data-msg="infra.libs"></p><p class="msg" data-msg="infra.libsNone"></p>
+          <div class="field"><label for="f-net">E.5 Internet facility</label>
+            <select id="f-net" data-path="infra.internet"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select>
+            <p class="msg" data-msg="infra.internet"></p></div>
+          <div class="row3">
+            <div class="field"><label for="f-girls">E.6 Girls' toilets</label><input type="text" id="f-girls" data-path="infra.girls" inputmode="numeric"><p class="msg" data-msg="infra.girls"></p></div>
+            <div class="field"><label for="f-boys">E.7 Boys' toilets</label><input type="text" id="f-boys" data-path="infra.boys" inputmode="numeric"><p class="msg" data-msg="infra.boys"></p></div>
+            <div class="field"><label for="f-cwsn">E.8 CWSN toilets</label><input type="text" id="f-cwsn" data-path="infra.cwsn" inputmode="numeric"><p class="msg" data-msg="infra.cwsn"></p></div>
+          </div>
+          <div class="field"><label for="f-video">E.9 YouTube video of the school inspection, covering the infrastructure: link</label><input type="text" id="f-video" data-path="infra.video" inputmode="url"><p class="msg" data-msg="infra.video"></p></div>
+        </section>
+      </section>
+
+      <!-- TC -->
+      <section class="panel" id="panel-tc" role="tabpanel" aria-labelledby="tab-tc" hidden>
+        <section class="card">
+          <h2>Transfer certificates issued</h2>
+          <p class="fine">Clause 2.4.9 of the bye-laws, as quoted in Circular 1/2026, asks the website to carry copies of transfer certificates issued. Upload each copy, then list it here with its link. If your website already has a TC page, you can link that instead. A TC copy carries a child's personal details. Upload only what the Board asks for.</p>
+          <div class="field"><label for="f-tcpage">Link to your existing TC page <span class="hint">optional</span></label><input type="text" id="f-tcpage" data-path="tc.page" inputmode="url"><p class="msg" data-msg="tc.page"></p></div>
+          <div data-list="tc.rows"></div>
+          <button class="btn ghost small" type="button" data-add="tc.rows">Add transfer certificate</button>
+          <p class="msg" data-msg="tc.rows"></p>
+          <label class="tick"><input type="checkbox" data-path="tc.none"> No transfer certificate has been issued yet</label>
+          <p class="msg" data-msg="tc.none"></p>
+          <p class="fine">This is a list for the website, not a TC register. Keep the TC register itself in your school records.</p>
+        </section>
+      </section>
+
+      <!-- publish -->
+      <section class="panel" id="panel-publish" role="tabpanel" aria-labelledby="tab-publish" hidden>
+        <div class="noprint">
+          <section class="card">
+            <h2>What is missing or needs a look</h2>
+            <div id="issues"></div>
+          </section>
+          <section class="card">
+            <h2>Confirm and publish</h2>
+            <div class="field"><label for="f-by">Checked by <span class="hint">name and post, shown on the page</span></label><input type="text" id="f-by" data-path="confirm.by"><p class="msg" data-msg="confirm.by"></p></div>
+            <label class="tick"><input type="checkbox" data-path="confirm.checked"> I have opened every link, and each document is the current, self-attested copy</label>
+            <p class="msg" data-msg="confirm.checked"></p>
+            <div class="btnrow">
+              <button class="btn primary" type="button" id="download">Download page</button>
+              <button class="btn ghost" type="button" id="print">Print copy for the inspection file</button>
+            </div>
+            <p class="fine" id="publish-note"></p>
+            <p class="msg" data-msg="published"></p>
+            <p class="fine">"Complete" means every Appendix IX item has an answer and nothing contradicts. It does not mean the school meets the bye-laws, and it is not a CBSE approval. You still enter the disclosure on the CBSE SARAS portal.</p>
+          </section>
+          <section class="card">
+            <h2>Rules this tool checks by</h2>
+            <ul class="rules" id="rules"></ul>
+          </section>
+          <section class="card">
+            <h2>Backup</h2>
+            <p class="fine">Everything you type is kept in this browser on this device. Two tabs of the same browser stay in step; another computer or phone does not see it. Clearing browser data deletes it, so download a backup now and then.</p>
+            <div class="btnrow">
+              <button class="btn ghost" type="button" id="backup">Download backup</button>
+              <label class="btn ghost filebtn" for="restore">Load a backup…</label>
+              <input type="file" id="restore" accept="application/json,.json" class="vh">
+              <button class="btn ghost" type="button" id="clear">Clear everything</button>
+            </div>
+            <p class="error" id="backup-error" role="alert"></p>
+          </section>
+          <h2 class="preview-h">Preview of the page</h2>
+          <p class="fine">This is the page as parents and the inspection will see it.</p>
+        </div>
+        <div id="preview" class="preview"></div>
+      </section>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>Each tab is one part of the Appendix IX format attached to CBSE Circular No. 1/2026. The line at the top is checked again after every change. It stays red, and the page stays stamped <strong>DRAFT</strong>, while anything is blank, typed as a placeholder ("NA", "-"), marked not applicable without a reason, not self-attested, expired, or contradicting something else.</p>
+        <p>Counts are never typed twice. Part D's numbers come from the staff list, and the pass percentage comes from the numbers registered and passed. The teacher-section ratio comes from the staff list and the sections you enter, so the published figures always agree with the names under them.</p>
+        <h3>A worked example (made up)</h3>
+        <p>A school lists 2 PGT, 6 TGT and 8 PRT teachers, plus a vice principal, a special educator and a counsellor. It has classes I to VIII with one section each, IX and X with two each, and one UKG section.</p>
+        <ul>
+          <li>D.4 total teachers = 2 + 6 + 8 = <strong>16</strong>. The other three are listed but not counted.</li>
+          <li>Sections of classes I to XII = 8 + 2 + 2 = 12. UKG is left out. D.5 ratio = 16 ÷ 12 = 1.333, shown as <strong>1.33</strong>. That is below the 1.5 per section in clause 5.4 (16 × 2 = 32 is less than 12 × 3 = 36), so the tool tells you. The page still publishes the true figure.</li>
+          <li>Class X in 2026: 61 registered, 58 passed. 58 ÷ 61 × 100 = 95.0819…, shown as <strong>95.08</strong>.</li>
+          <li>Classrooms: 10 rooms of 45 sq m and 4 of 52.5 sq m, a total of 450 + 210 = <strong>660 sq m</strong>.</li>
+        </ul>
+        <details class="assumptions">
+          <summary>Rounding and counting</summary>
+          <p>Percentages and ratios are worked out in whole numbers and rounded half up to 2 decimals. A pass percentage never shows 100.00 unless everyone passed, and never 0.00 when someone did. The 1.5 comparison uses the exact figures, not the rounded ones. Areas keep up to 2 decimals and are never rounded.</p>
+          <p>Only PGT, TGT and PRT count as teachers in D.4 and D.5, and only classes I to XII count as sections. CBSE may count differently. The "Check &amp; publish" tab marks this as the tool's own assumption.</p>
+        </details>
+        <div class="note">This tool checks that the disclosure is filled in and consistent. It does not decide whether the school meets the bye-laws, and it is not a CBSE approval.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/rules.js"></script>
+  <script src="assets/mpd.js"></script>
+  <script src="assets/page.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
